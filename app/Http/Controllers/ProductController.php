@@ -7,6 +7,7 @@ use App\Models\Product;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ProductsExport;
 use Spatie\Browsershot\Browsershot;
+use App\Models\Supplier;
 
 class ProductController extends Controller
 {
@@ -19,8 +20,9 @@ class ProductController extends Controller
         // $data = Product::paginate(perPage: 2);
         // return view('master-data.product-master.index-product', compact('data'));
 
-        // Membuat query builder baru untuk model Product
-        $query = Product::query();
+        // Membuat query builder baru untuk model Product\
+        $query = Product::with('supplier');
+        // $query = Product::query();
 
         // Cek apakah ada parameter 'search' di request
         if ($request->has('search') && $request->search != '') {
@@ -44,6 +46,7 @@ class ProductController extends Controller
 
         $data = $query->paginate(2)->appends($request->all());
 
+        // return $data;
         return view('master-data.product-master.index-product', compact('data'));
     }
 
@@ -52,7 +55,8 @@ class ProductController extends Controller
      */
     public function create()
     {
-        return view("master-data.product-master.create-product");
+        $suppliers = Supplier::all();
+        return view("master-data.product-master.create-product", compact('suppliers')); //ganti jadi suppliers (sblmnya data)
     }
 
     /**
@@ -68,6 +72,7 @@ class ProductController extends Controller
                 'information' => 'nullable|string',
                 'qty' => 'required|integer',
                 'producer' => 'required|string|max:225',
+                'supplier_id' => 'required|exists:suppliers,id',
             ]);
 
             Product::create($validasi_data);
